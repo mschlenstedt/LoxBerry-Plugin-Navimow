@@ -119,16 +119,18 @@ def _read_int(value: Any) -> int | None:
 
 
 def _read_wire(value: Any) -> int | None:
-    """delayedPileSet: set-list meldet dezimal, manche Wege hex."""
-    if value is None:
+    """delayedPileSet: Viertelstunden als zweistelliger Hex-Text ("18" = 24 = 6 h), so wie geschrieben.
+
+    Eine echte Zahl wird unverändert übernommen.
+    """
+    if value is None or isinstance(value, bool):
         return None
-    text = str(value).strip()
-    for base in (10, 16):
-        try:
-            return int(text, base)
-        except ValueError:
-            continue
-    return None
+    if isinstance(value, int):
+        return value
+    try:
+        return int(str(value).strip(), 16)
+    except ValueError:
+        return None
 
 
 def parse_settings(set_list: Any) -> dict:
